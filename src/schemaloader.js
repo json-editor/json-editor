@@ -298,6 +298,7 @@ export class SchemaLoader {
     Object.values(schema).forEach(value => {
       if (!value || typeof value !== 'object') return
       if (Array.isArray(value)) {
+        if (!firstIteration) this._manageRecursivePointer(value, fetchUrl)
         Object.values(value).forEach(e => {
           if (e && typeof e === 'object') {
             mergeRefs(this._getExternalRefs(e, fetchUrl, firstIteration))
