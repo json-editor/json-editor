@@ -165,25 +165,25 @@ export class SchemaLoader {
     const refObj = (refWithPointerSplit.length > 2)
       ? this.refs_with_info['#' + refWithPointerSplit[1]]
       : this.refs_with_info[_schema.$ref]
+    const fetchUrl = refObj?.$ref.startsWith('#') ? refObj.fetchUrl : ''
+    // Supplied schemas can contain direct refs without a generated counter.
+    const ref = refObj ? this._getRef(fetchUrl, refObj) : _schema.$ref
+    const referencedSchema = hasOwnProperty(this.refs, ref) ? this.refs[ref] : undefined
     delete _schema.$ref
-    const fetchUrl = refObj.$ref.startsWith('#')
-      ? refObj.fetchUrl
-      : ''
-    const ref = this._getRef(fetchUrl, refObj)
 
-    if (!this.refs[ref]) { /* if reference not found */
+    if (!referencedSchema) { /* if reference not found */
       // eslint-disable-next-line no-console
       console.warn(`reference:'${ref}' not found!`)
-    } else if (recurseAllOf && hasOwnProperty(this.refs[ref], 'allOf')) {
-      const allOf = this.refs[ref].allOf
+    } else if (recurseAllOf && hasOwnProperty(referencedSchema, 'allOf')) {
+      const allOf = referencedSchema.allOf
       Object.keys(allOf).forEach(key => {
         allOf[key] = this.expandRefs(allOf[key], true)
       })
     }
     if (refWithPointerSplit.length > 2) {
-      return this.extendSchemas(_schema, this.expandSchema(this.expandRecursivePointer(this.refs[ref], refWithPointerSplit[2])))
+      return this.extendSchemas(_schema, this.expandSchema(this.expandRecursivePointer(referencedSchema, refWithPointerSplit[2])))
     } else {
-      return this.extendSchemas(_schema, this.expandSchema(this.refs[ref]))
+      return this.extendSchemas(_schema, this.expandSchema(referencedSchema))
     }
   }
 

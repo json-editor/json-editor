@@ -390,6 +390,25 @@ describe('SchemaLoader', () => {
     })
   })
 
+  it('resolves nested absolute references from the supplied refs', async () => {
+    const values = 'https://example.com/schemas/values'
+    const date = 'https://example.com/schemas/event%20date'
+    const label = 'https://example.com/schemas/label'
+    const dateSchema = { type: 'string', format: 'datetime-local' }
+    const labelSchema = { type: 'string', minLength: 2 }
+    const loader = new SchemaLoader({
+      refs: {
+        [values]: { anyOf: [{ $ref: date }, { $ref: label }] },
+        [date]: dateSchema,
+        [label]: labelSchema
+      }
+    })
+
+    const schema = await loader.load({ $ref: values }, document.URL, document.URL)
+
+    expect(schema.anyOf).toEqual([dateSchema, labelSchema])
+  })
+
   describe('when resolving undeclared URN $ref', () => {
     it('can get refs recursively', async () => {
       const schema1 = {
