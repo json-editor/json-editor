@@ -390,6 +390,42 @@ describe('SchemaLoader', () => {
     })
   })
 
+  it('resolves fragment references inside anyOf in an external schema', async () => {
+    const dateString = { type: 'string', format: 'datetime-local' }
+    const response = {
+      type: 'object',
+      definitions: { dateString },
+      properties: {
+        date: {
+          anyOf: [
+            { $ref: '#/definitions/dateString' },
+            { type: 'array', items: { $ref: '#/definitions/dateString' } }
+          ]
+        }
+      }
+    }
+    const server = createFakeServer()
+    server.autoRespond = true
+    window.XMLHttpRequest = server.xhr
+    server.respondWith('/dates.json', [
+      200,
+      { 'Content-Type': 'application/json' },
+      JSON.stringify(response)
+    ])
+
+    try {
+      const loader = new SchemaLoader({ ajax: true })
+      const schema = await loader.load({ $ref: '/dates.json' }, document.URL, document.URL)
+      const [single, multiple] = loader.expandSchema(schema.properties.date).anyOf
+
+      expect(single).toEqual(dateString)
+      expect(loader.expandSchema(multiple.items)).toEqual(dateString)
+      expect(server.requests.length).toBe(1)
+    } finally {
+      server.restore()
+    }
+  })
+
   describe('when resolving undeclared URN $ref', () => {
     it('can get refs recursively', async () => {
       const schema1 = {
