@@ -15,9 +15,9 @@ const mapping = {
   movedown: 'downward',
   moveleft: 'back',
   copy: 'copy',
-  clear: 'close',
+  clear: 'cross',
   time: 'time',
-  calendar: 'bookmark',
+  calendar: 'edit',
   edit_properties: 'menu'
 }
 
