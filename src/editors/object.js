@@ -557,6 +557,10 @@ export class ObjectEditor extends AbstractEditor {
       }
       this.title = this.theme.getHeader(this.header, this.getPathDepth())
       this.title.classList.add('je-object__title')
+      if (!this.options.compact && this.options.infoText) {
+        this.infoButton = this.theme.getInfoButton(this.translateProperty(this.options.infoText))
+        this.title.appendChild(this.infoButton)
+      }
       this.controls = this.theme.getButtonHolder()
       this.controls.classList.add('je-object__controls')
 
