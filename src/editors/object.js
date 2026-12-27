@@ -313,10 +313,13 @@ export class ObjectEditor extends AbstractEditor {
         this.tabPanesContainer = newTabPanesContainer
         this.tabs_holder = newTabsHolder
 
-        /* Activate the first tab */
-        const firstTab = this.theme.getFirstTab(this.tabs_holder)
-        if (firstTab) {
-          trigger(firstTab, 'click')
+        /* Layout rebuilds the panes but reuses the tabs for retained properties. */
+        if (this.jsoneditor.ready && this.tabs_holder.contains(this.active_tab)) {
+          this.refreshTabs()
+        } else {
+          this.active_tab = null
+          const firstTab = this.theme.getFirstTab(this.tabs_holder)
+          if (firstTab) trigger(firstTab, 'click')
         }
         return
         /* Normal layout */
