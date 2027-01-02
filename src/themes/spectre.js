@@ -169,6 +169,7 @@ export class spectreTheme extends AbstractTheme {
 
   getFormCheckboxControl (label, input, compact) {
     label.insertBefore(input, label.firstChild) /* Move input into label element */
+    label.removeAttribute('for')
     if (compact) label.classList.add('form-inline')
     return label
   }
@@ -246,6 +247,7 @@ export class spectreTheme extends AbstractTheme {
       group.classList.add(input.type)
       if (infoText) label.appendChild(infoText)
       label.insertBefore(input, label.firstChild)
+      if (input.type === 'checkbox') label.removeAttribute('for')
       group.appendChild(label)
     } else {
       if (label) {
@@ -263,7 +265,9 @@ export class spectreTheme extends AbstractTheme {
     if (description) group.appendChild(description)
 
     if (input.tagName.toLowerCase() !== 'div' && input && label && formName) {
-      label.setAttribute('for', formName)
+      if (!label.contains(input)) {
+        label.setAttribute('for', formName)
+      }
       input.setAttribute('id', formName)
     }
 
